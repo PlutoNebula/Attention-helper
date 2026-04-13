@@ -1,0 +1,38 @@
+<svg width="720" height="520" viewBox="0 0 720 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="520" rx="40" fill="url(#bg)"/>
+  <circle cx="116" cy="92" r="48" fill="#FFF1D5"/>
+  <circle cx="622" cy="102" r="68" fill="#DDF5EF"/>
+  <circle cx="584" cy="420" r="52" fill="#FFE2D0"/>
+  <rect x="104" y="108" width="512" height="304" rx="28" fill="#FFFDF9" stroke="#F2E4D5" stroke-width="3"/>
+  <rect x="138" y="144" width="176" height="236" rx="22" fill="#FFF4E9"/>
+  <rect x="160" y="174" width="132" height="18" rx="9" fill="#F1C27B"/>
+  <rect x="160" y="210" width="102" height="12" rx="6" fill="#E8D3BC"/>
+  <rect x="160" y="236" width="118" height="12" rx="6" fill="#E8D3BC"/>
+  <rect x="160" y="278" width="112" height="78" rx="18" fill="#FFFFFF"/>
+  <path d="M183 330C194.333 304.667 210 292 230 292C250 292 264.667 304.667 274 330" stroke="#F08A4B" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="228" cy="258" r="28" fill="#1E8B7B" opacity="0.18"/>
+  <circle cx="228" cy="258" r="18" fill="#1E8B7B"/>
+  <rect x="336" y="144" width="244" height="110" rx="22" fill="#F8FBFF"/>
+  <rect x="362" y="174" width="94" height="14" rx="7" fill="#B9D5F7"/>
+  <rect x="362" y="206" width="144" height="12" rx="6" fill="#D8E6F5"/>
+  <rect x="522" y="170" width="32" height="58" rx="14" fill="#F08A4B"/>
+  <rect x="476" y="186" width="32" height="42" rx="14" fill="#F2C66D"/>
+  <rect x="430" y="198" width="32" height="30" rx="14" fill="#7BC8B5"/>
+  <rect x="336" y="276" width="244" height="104" rx="22" fill="#FFF8F2"/>
+  <rect x="360" y="306" width="74" height="12" rx="6" fill="#E7D4BF"/>
+  <rect x="360" y="334" width="124" height="12" rx="6" fill="#E7D4BF"/>
+  <rect x="514" y="306" width="42" height="42" rx="14" fill="#1E8B7B"/>
+  <path d="M528 327L538 337L552 317" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="208" y="56" width="150" height="64" rx="20" fill="#2F241F"/>
+  <text x="238" y="94" fill="white" font-family="Arial, sans-serif" font-size="24" font-weight="700">Focus</text>
+  <rect x="470" y="382" width="120" height="66" rx="20" fill="#2F241F"/>
+  <text x="496" y="410" fill="#B0F0DE" font-family="Arial, sans-serif" font-size="14">Today</text>
+  <text x="496" y="434" fill="white" font-family="Arial, sans-serif" font-size="22" font-weight="700">3 tasks</text>
+  <defs>
+    <linearGradient id="bg" x1="40" y1="28" x2="656" y2="484" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF7ED"/>
+      <stop offset="0.5" stop-color="#F7FBFF"/>
+      <stop offset="1" stop-color="#FFF4EA"/>
+    </linearGradient>
+  </defs>
+</svg>
