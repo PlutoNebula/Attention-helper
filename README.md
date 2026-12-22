@@ -248,9 +248,9 @@ npm run dev
 
 ## SandboxReview 验收
 
-仓库通过 [SandboxReview](https://github.com/PlutoNebula/SandboxReview) 的 GitHub Actions 固定用例试点检查非草稿同仓 PR 与 `main` 推送的回归。运行说明和当前范围见 [SandboxReview 配置说明](./.sandboxreview/README.md)；2026-12-22 的本地试点证据与已知漏报见 [SandboxReview 试点测试](https://github.com/PlutoNebula/SandboxReview/blob/main/docs/pilots/attention-helper/README.md)。
+仓库通过 [SandboxReview 可复用 GitHub Action](https://github.com/PlutoNebula/SandboxReview/blob/main/docs/github-action.md) 检查非草稿同仓 PR 与 `main` 推送的回归。默认 `review-mode: push`：**DeepSeek 静态审查 + Base/Head 双沙箱固定套件**；需要仓库 secret `DEEPSEEK_API_KEY`，首次缺失会快速失败并提示配置。运行说明与当前运行记录见 [SandboxReview 配置说明](./.sandboxreview/README.md)。
 
-当前只执行 `compare --no-ai` 固定套件，不调用模型，也不会写回 PR 评论或独立 Check；尚未包含 v2.1 的 AI 探索与审批流。工作流见 [`.github/workflows/sandboxreview.yml`](./.github/workflows/sandboxreview.yml)。
+当前包含静态审查与固定双路动态验收，不做 AI 浏览器自主探索、PR 评论、独立 Check 发布或审批流。工作流见 [`.github/workflows/sandboxreview.yml`](./.github/workflows/sandboxreview.yml)。
 
 ## 文档索引
 
