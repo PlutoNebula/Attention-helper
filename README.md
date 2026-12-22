@@ -246,6 +246,12 @@ npm run dev
 .\venv\Scripts\python.exe backend\scripts\migrate_sqlite_to_mysql.py --mysql-url "mysql+pymysql://root:你的密码@127.0.0.1:3306/trae"
 ```
 
+## SandboxReview 验收
+
+仓库通过 [SandboxReview](https://github.com/PlutoNebula/SandboxReview) 的 GitHub Actions 固定用例试点检查非草稿同仓 PR 的回归。运行说明和当前范围见 [SandboxReview 配置说明](./.sandboxreview/README.md)；2026-12-22 的本地试点证据与已知漏报见 [SandboxReview 试点测试](https://github.com/PlutoNebula/SandboxReview/blob/main/docs/pilots/attention-helper/README.md)。
+
+当前只执行 `compare --no-ai` 固定套件，不调用模型，也不会写回 PR 评论或独立 Check；尚未包含 v2.1 的 AI 探索与审批流。工作流见 [`.github/workflows/sandboxreview.yml`](./.github/workflows/sandboxreview.yml)。
+
 ## 文档索引
 
 项目中还保留了较完整的文档资料，建议按需要阅读：
@@ -256,6 +262,8 @@ npm run dev
 - [后端架构文档](./docs/后端架构文档.md)
 - [技术架构文档](./docs/技术架构文档.md)
 - [测试用例文档](./docs/测试用例文档.md)
+- [SandboxReview 配置与固定用例](./.sandboxreview/README.md)
+- [SandboxReview GitHub Actions 工作流](./.github/workflows/sandboxreview.yml)
 
 ## 仓库清理说明
 
