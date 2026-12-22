@@ -7,6 +7,7 @@
 # The prepare job checks .sandboxreview at the Base commit. If it is missing,
 # DeepSeek reads Base README/docs and generates a starter config + fixed suite;
 # the review job consumes that generated config. Existing config is never overwritten.
+# The review job posts a detailed commit comment on failure (commit-comment: failure).
 name: SandboxReview
 
 on:
@@ -50,7 +51,7 @@ jobs:
 
       - name: Detect or generate SandboxReview config
         id: prepare
-        uses: PlutoNebula/SandboxReview/actions/prepare@c7cea902737c3fa42135863c40f1d4e68921944b
+        uses: PlutoNebula/SandboxReview/actions/prepare@a91f511ff1a46e729331bcf74ef52d0c6a4752c1
         with:
           project-id: attention-helper
           base-sha: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha || github.sha }}
@@ -63,12 +64,17 @@ jobs:
         with:
           name: sandboxreview-generated-config-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ steps.prepare.outputs.config-dir }}
+          include-hidden-files: true
           retention-days: 14
 
   review:
     name: SandboxReview
     needs: prepare
     if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft) }}
+    # contents: write is required for commit comments. If you disable
+    # commit-comment, reduce this back to contents: read.
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -87,7 +93,7 @@ jobs:
           path: sandboxreview-generated-config
 
       - name: SandboxReview
-        uses: PlutoNebula/SandboxReview@c7cea902737c3fa42135863c40f1d4e68921944b
+        uses: PlutoNebula/SandboxReview@a91f511ff1a46e729331bcf74ef52d0c6a4752c1
         with:
           project-id: attention-helper
           generated-config: ${{ needs.prepare.outputs.generated == 'true' && 'sandboxreview-generated-config' || '' }}
@@ -97,3 +103,7 @@ jobs:
           # fixed = fixed Base/Head browser acceptance only (no model calls)
           review-mode: push
           deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
+          # Publish detailed failure details on the Head commit. Use always to
+          # also post pass summaries, or off to disable commit comments.
+          commit-comment: failure
+          github-token: ${{ github.token }}
