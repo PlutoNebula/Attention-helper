@@ -256,8 +256,6 @@ npm run dev
 - [后端架构文档](./docs/后端架构文档.md)
 - [技术架构文档](./docs/技术架构文档.md)
 - [测试用例文档](./docs/测试用例文档.md)
-- [SandboxReview 试点测试](./docs/sandboxreview-pilot.md)
-- [SandboxReview 固定用例](./.sandboxreview/README.md)
 
 ## 仓库清理说明
 
