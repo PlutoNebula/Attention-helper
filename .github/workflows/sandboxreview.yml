@@ -7,7 +7,8 @@
 # The prepare job checks .sandboxreview at the Base commit. If it is missing,
 # DeepSeek reads Base README/docs and generates a starter config + fixed suite;
 # the review job consumes that generated config. Existing config is never overwritten.
-# The review job posts a detailed commit comment on failure (commit-comment: failure).
+# The review job posts a detailed commit comment on failure (commit-comment: failure)
+# and a commit status with a details link on every run (commit-status: always).
 name: SandboxReview
 
 on:
@@ -51,7 +52,7 @@ jobs:
 
       - name: Detect or generate SandboxReview config
         id: prepare
-        uses: PlutoNebula/SandboxReview/actions/prepare@a91f511ff1a46e729331bcf74ef52d0c6a4752c1
+        uses: PlutoNebula/SandboxReview/actions/prepare@72609cd2132a283739a84ab7ebf5fbf4008bfa75
         with:
           project-id: attention-helper
           base-sha: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha || github.sha }}
@@ -71,10 +72,11 @@ jobs:
     name: SandboxReview
     needs: prepare
     if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft) }}
-    # contents: write is required for commit comments. If you disable
-    # commit-comment, reduce this back to contents: read.
+    # contents: write is for commit comments; statuses: write is for commit
+    # statuses. Remove whichever permission you disable.
     permissions:
       contents: write
+      statuses: write
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -93,7 +95,7 @@ jobs:
           path: sandboxreview-generated-config
 
       - name: SandboxReview
-        uses: PlutoNebula/SandboxReview@a91f511ff1a46e729331bcf74ef52d0c6a4752c1
+        uses: PlutoNebula/SandboxReview@72609cd2132a283739a84ab7ebf5fbf4008bfa75
         with:
           project-id: attention-helper
           generated-config: ${{ needs.prepare.outputs.generated == 'true' && 'sandboxreview-generated-config' || '' }}
@@ -106,4 +108,7 @@ jobs:
           # Publish detailed failure details on the Head commit. Use always to
           # also post pass summaries, or off to disable commit comments.
           commit-comment: failure
+          # Short commit status (success/failure) with a details link: the
+          # commit comment on failure, otherwise this run URL.
+          commit-status: always
           github-token: ${{ github.token }}
