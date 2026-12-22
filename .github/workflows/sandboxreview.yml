@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
 
       - name: SandboxReview
-        uses: PlutoNebula/SandboxReview@5c4198d032fda3ff806c2068893ff0193ca98cda
+        uses: PlutoNebula/SandboxReview@1e0fe1b730ec619d95217c2164b71906e0cceccf
         with:
           project-id: attention-helper
           base-sha: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha || github.sha }}
