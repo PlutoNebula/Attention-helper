@@ -50,9 +50,9 @@ export const usePomodoroStore = defineStore("pomodoro", {
       this.status = 'paused';
     },
     
-    // 停止番茄钟
+    // 停止番茄钟：重置为初始状态（TC-014）
     stop() {
-      this.status = 'idle';
+      this.reset();
     },
     
     // 重置番茄钟
