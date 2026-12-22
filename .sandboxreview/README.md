@@ -8,7 +8,7 @@
 ## 工作流行为
 
 - 非草稿、同仓库分支的 `pull_request` 自动触发；`push` 到 `main` 也会运行；fork PR 和草稿不执行。支持 `workflow_dispatch` 手动指定 Base/Head。
-- 调用固定到 `PlutoNebula/SandboxReview@5649293cebda3add70a6bc574d3a15cc9eae0875` 的复合 Action；在 `ubuntu-24.04` 上启动 OpenSandbox Server 1.3.0，并预拉取镜像与 execd。
+- 调用固定到 `PlutoNebula/SandboxReview@c7cea902737c3fa42135863c40f1d4e68921944b` 的复合 Action；在 `ubuntu-24.04` 上启动 OpenSandbox Server 1.3.0，并预拉取镜像与 execd。
 - 先运行 `SandboxReview prepare` job：检查 **Base** 提交的 `.sandboxreview/project.json` 与 `suite`。如果已有完整配置，跳过生成、按原配置验收（本仓库当前走这一路径）；如果 Base 没有配置，则由 DeepSeek 读取 Base 的 README 与其他文档，生成 `project.json` 与固定用例，上传为 `sandboxreview-generated-config-<run_id>-<attempt>`，再由 review job 下载使用。**不覆盖现有 `.sandboxreview`；已有但不完整的配置会直接失败**。
 - 默认 `review-mode: push`：**DeepSeek 静态审查 + Base/Head 双沙箱固定套件**。需要仓库 secret `DEEPSEEK_API_KEY`；缺失时 preflight 在 15 秒内失败并给出设置指引，不启动沙箱、不调用模型。`review-mode: fixed` 可只运行固定套件且不需要密钥。
 - 配置仍以 Base 为信任边界：已有 `.sandboxreview` 时从 Base 读取；缺失时生成 job 读取 Base 文档与源码并产出候选配置。PR 不会使用自己的 `.sandboxreview`。生成的配置由 AI 基于 Base 文档产生、未经人工审核，生成说明与 unknowns 写在 `GENERATED.md` 并随 artifact 保存；模板要求需要账号的流程在用例内生成合成账号并完成注册。
