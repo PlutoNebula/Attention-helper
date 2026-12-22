@@ -8,6 +8,7 @@
 ## 工作流行为
 
 - 非草稿、同仓库分支的 `pull_request` 自动触发；`push` 到 `main` 也会运行；fork PR 和草稿不执行。支持 `workflow_dispatch` 手动指定 Base/Head。
+- PR 的检查名为 `SandboxReview / Fixed-suite double-sandbox check`，在 PR 的 Checks 或 Actions 页面查看；产物名为 `sandboxreview-<run_id>-<attempt>`。当前不会自动发表 PR 评论。
 - 在 `ubuntu-24.04` GitHub 托管运行器上启动 OpenSandbox Server 1.3.0，然后运行 `compare --no-ai`。Base 与 Head 各创建一个独立沙箱，执行同一份固定用例。
 - 为保证 PR 不能自行放宽验收条件，`project.json` 与 `tests/` 一律取自 **Base 提交**；Head 只作为被测应用。修改本目录的 PR 需要先合并或由维护者手动指定包含新配置的 Base 运行。
 - 运行结束后上传 `reports/attention-helper/` 产物（含 `review.html`、两侧证据与截图），保留 14 天，并把摘要写入 Actions 运行摘要。
@@ -30,7 +31,8 @@ uv run --locked compare_projects.py compare attention-helper <BASE_SHA> <HEAD_SH
 
 - 云端基线（2026-12-22，`workflow_dispatch`，`978ed97` → `978ed97`）：**成功**，5 用例 / 46 断言通过，退出码 0，耗时约 3m17s。两个沙箱 `69204614-4e34-4716-8359-9c6d3292c5af`、`ef347955-4388-4bc8-9dac-f60b9538179c` 均已销毁。[运行记录](https://github.com/PlutoNebula/Attention-helper/actions/runs/51023932469) · [产物](https://github.com/PlutoNebula/Attention-helper/actions/runs/51023932469/artifacts/17532123797)（约 9.5 MB）。
 - 云端停止回归（Base `978ed97` → 临时分支提交 `3bebe2e`，分支已删除）：按预期**失败**，`timer_flow.timer_reset` 从 Base `25:00` 变为 Head `24:58`；门禁 `block`、`failure`、退出码 1，其余 45 条断言通过。[运行记录](https://github.com/PlutoNebula/Attention-helper/actions/runs/51024954055) · [产物](https://github.com/PlutoNebula/Attention-helper/actions/runs/51024954055/artifacts/17532517306)（约 11.4 MB）。
-- 两次云端验证都通过 `workflow_dispatch` 触发；`pull_request` 与 `push` 触发已接线，本轮未创建真实 PR。首次运行暴露了浏览器镜像首次拉取超过 SDK 30 秒创建超时的问题，现已在 `compare` 前预拉取 `project.json.image` 与 `opensandbox/execd:release-1.3.0`。
+- 自动 `main` push 触发（`978ed97` → `ba873bf`）：**成功**，5 用例 / 46 断言，约 2m29s。[运行记录](https://github.com/PlutoNebula/Attention-helper/actions/runs/51025952699)。
+- `workflow_dispatch` 与自动 `main` push 触发均已验证；`pull_request` 触发已接线，本 PR 用于首次真实验证。首次运行暴露了浏览器镜像首次拉取超过 SDK 30 秒创建超时的问题，现已在 `compare` 前预拉取 `project.json.image` 与 `opensandbox/execd:release-1.3.0`。
 
 ## 现状与已知缺口
 
