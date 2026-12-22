@@ -250,7 +250,7 @@ npm run dev
 
 仓库通过 [SandboxReview 可复用 GitHub Action](https://github.com/PlutoNebula/SandboxReview/blob/main/docs/github-action.md) 检查非草稿同仓 PR 与 `main` 推送的回归。默认 `review-mode: push`：**DeepSeek 静态审查 + Base/Head 双沙箱固定套件**；需要仓库 secret `DEEPSEEK_API_KEY`，首次缺失会快速失败并提示配置。运行说明与当前运行记录见 [SandboxReview 配置说明](./.sandboxreview/README.md)。
 
-当前包含静态审查与固定双路动态验收，不做 AI 浏览器自主探索、PR 评论、独立 Check 发布或审批流。工作流见 [`.github/workflows/sandboxreview.yml`](./.github/workflows/sandboxreview.yml)。
+工作流先运行 prepare job：Base 已有 `.sandboxreview` 时直接沿用；没有时由 DeepSeek 读取 Base README/文档生成候选配置与固定用例，再交给 review job 执行。当前包含静态审查与固定双路动态验收，不做 AI 浏览器自主探索、PR 评论、独立 Check 发布或审批流。工作流见 [`.github/workflows/sandboxreview.yml`](./.github/workflows/sandboxreview.yml)。
 
 ## 文档索引
 
