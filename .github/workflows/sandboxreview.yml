@@ -153,6 +153,15 @@ jobs:
           docker logs --tail 120 sandboxreview-server >&2 || true
           exit 1
 
+      - name: Pre-pull sandbox images
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="$(python3 -c "import json; print(json.load(open('sandboxreview/projects/attention-helper/project.json'))['image'])")"
+          test -n "$image"
+          docker pull "$image"
+          docker pull opensandbox/execd:release-1.3.0
+
       - name: Run SandboxReview fixed-suite compare
         id: review
         working-directory: sandboxreview
