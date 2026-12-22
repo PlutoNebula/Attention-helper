@@ -53,7 +53,6 @@ export const usePomodoroStore = defineStore("pomodoro", {
     // 停止番茄钟
     stop() {
       this.status = 'idle';
-      this.remainingTime = this.settings[this.currentPhase] * 60;
     },
     
     // 重置番茄钟
