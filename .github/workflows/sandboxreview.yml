@@ -1,3 +1,12 @@
+# Starter workflow for using SandboxReview from another repository.
+# 1. Copy this file to .github/workflows/sandboxreview.yml.
+# 2. Set project-id to the id in .sandboxreview/project.json.
+# 3. Update the full-SHA SandboxReview references below when upgrading.
+# 4. For the default review-mode=push, add a repository secret named DEEPSEEK_API_KEY.
+#
+# The prepare job checks .sandboxreview at the Base commit. If it is missing,
+# DeepSeek reads Base README/docs and generates a starter config + fixed suite;
+# the review job consumes that generated config. Existing config is never overwritten.
 name: SandboxReview
 
 on:
@@ -24,8 +33,41 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  prepare:
+    name: SandboxReview prepare
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      generated: ${{ steps.prepare.outputs.generated }}
+    steps:
+      - name: Check out target at Head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || inputs.head_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect or generate SandboxReview config
+        id: prepare
+        uses: PlutoNebula/SandboxReview/actions/prepare@8f75ec1808ad68170cfbffb0a58416301ffbea44
+        with:
+          project-id: attention-helper
+          base-sha: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha || github.sha }}
+          head-sha: ${{ github.event.pull_request.head.sha || inputs.head_sha || github.sha }}
+          deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
+
+      - name: Upload generated config
+        if: steps.prepare.outputs.generated == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sandboxreview-generated-config-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.prepare.outputs.config-dir }}
+          retention-days: 14
+
   review:
     name: SandboxReview
+    needs: prepare
     if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -37,11 +79,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Download generated SandboxReview config
+        if: needs.prepare.outputs.generated == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sandboxreview-generated-config-${{ github.run_id }}-${{ github.run_attempt }}
+          path: sandboxreview-generated-config
+
       - name: SandboxReview
-        uses: PlutoNebula/SandboxReview@1e0fe1b730ec619d95217c2164b71906e0cceccf
+        uses: PlutoNebula/SandboxReview@8f75ec1808ad68170cfbffb0a58416301ffbea44
         with:
           project-id: attention-helper
+          generated-config: ${{ needs.prepare.outputs.generated == 'true' && 'sandboxreview-generated-config' || '' }}
           base-sha: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha || github.sha }}
           head-sha: ${{ github.event.pull_request.head.sha || inputs.head_sha || github.sha }}
+          # push = static AI review + fixed Base/Head browser acceptance (needs DEEPSEEK_API_KEY)
+          # fixed = fixed Base/Head browser acceptance only (no model calls)
           review-mode: push
           deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
