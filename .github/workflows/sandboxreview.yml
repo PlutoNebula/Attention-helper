@@ -3,6 +3,8 @@ name: SandboxReview
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       base_sha:
@@ -18,13 +20,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: sandboxreview-${{ github.event.pull_request.number || github.ref }}
+  group: sandboxreview-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   fixed-suite:
     name: Fixed-suite double-sandbox check
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -37,6 +39,8 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
           INPUT_BASE: ${{ inputs.base_sha }}
           INPUT_HEAD: ${{ inputs.head_sha }}
           DISPATCH_SHA: ${{ github.sha }}
@@ -45,6 +49,12 @@ jobs:
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             base="$PR_BASE"
             head="$PR_HEAD"
+          elif [[ "$EVENT_NAME" == "push" ]]; then
+            base="$PUSH_BEFORE"
+            head="$PUSH_AFTER"
+            if [[ "$base" =~ ^0+$ ]]; then
+              base="$head"
+            fi
           else
             head="${INPUT_HEAD:-$DISPATCH_SHA}"
             base="${INPUT_BASE:-$head}"

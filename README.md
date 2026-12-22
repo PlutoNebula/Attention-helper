@@ -248,7 +248,7 @@ npm run dev
 
 ## SandboxReview 验收
 
-仓库通过 [SandboxReview](https://github.com/PlutoNebula/SandboxReview) 的 GitHub Actions 固定用例试点检查非草稿同仓 PR 的回归。运行说明和当前范围见 [SandboxReview 配置说明](./.sandboxreview/README.md)；2026-12-22 的本地试点证据与已知漏报见 [SandboxReview 试点测试](https://github.com/PlutoNebula/SandboxReview/blob/main/docs/pilots/attention-helper/README.md)。
+仓库通过 [SandboxReview](https://github.com/PlutoNebula/SandboxReview) 的 GitHub Actions 固定用例试点检查非草稿同仓 PR 与 `main` 推送的回归。运行说明和当前范围见 [SandboxReview 配置说明](./.sandboxreview/README.md)；2026-12-22 的本地试点证据与已知漏报见 [SandboxReview 试点测试](https://github.com/PlutoNebula/SandboxReview/blob/main/docs/pilots/attention-helper/README.md)。
 
 当前只执行 `compare --no-ai` 固定套件，不调用模型，也不会写回 PR 评论或独立 Check；尚未包含 v2.1 的 AI 探索与审批流。工作流见 [`.github/workflows/sandboxreview.yml`](./.github/workflows/sandboxreview.yml)。
 
