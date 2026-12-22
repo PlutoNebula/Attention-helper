@@ -27,6 +27,17 @@ gh workflow run sandboxreview.yml -R PlutoNebula/Attention-helper `
 uv run --locked compare_projects.py compare attention-helper <BASE_SHA> <HEAD_SHA> --no-ai
 ```
 
+## 首次部署 / 轮换密钥
+
+1. 在仓库 **Settings → Secrets and variables → Actions** 新建 Repository secret，名称为 `DEEPSEEK_API_KEY`，值为 DeepSeek API Key；或在已授权终端执行：
+
+   ```powershell
+   gh secret set DEEPSEEK_API_KEY --repo PlutoNebula/Attention-helper
+   ```
+
+2. 保存后重跑工作流。默认 `review-mode: push` 的 preflight 发现密钥缺失时会在启动沙箱和调用模型之前失败，并在运行摘要与错误注释中给出设置链接。
+3. 不要把密钥写进 `workflow_dispatch` 输入或 workflow 文件：input 会进入运行元数据。若只需固定套件，可将调用步骤的 `review-mode` 改为 `fixed`，不需要密钥。
+
 ## 当前 GitHub Actions 运行记录
 
 - **缺密钥预检**（`push`，`ba873bf` → `d51fc0b`）：按预期失败，12 秒退出；在启动沙箱和调用模型之前给出 `DEEPSEEK_API_KEY` 设置指引。[运行记录](https://github.com/PlutoNebula/Attention-helper/actions/runs/51041314958)。
