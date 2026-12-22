@@ -39,7 +39,7 @@ jobs:
     name: SandboxReview prepare
     if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     outputs:
       generated: ${{ steps.prepare.outputs.generated }}
     steps:
@@ -52,11 +52,24 @@ jobs:
 
       - name: Detect or generate SandboxReview config
         id: prepare
-        uses: PlutoNebula/SandboxReview/actions/prepare@72609cd2132a283739a84ab7ebf5fbf4008bfa75
+        uses: PlutoNebula/SandboxReview/actions/prepare@329d7364262b111d2649c850c30e0e35d41c0a87
         with:
           project-id: attention-helper
           base-sha: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha || github.sha }}
           head-sha: ${{ github.event.pull_request.head.sha || inputs.head_sha || github.sha }}
+          deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
+
+      - name: Preflight generated config
+        if: steps.prepare.outputs.generated == 'true'
+        uses: PlutoNebula/SandboxReview@329d7364262b111d2649c850c30e0e35d41c0a87
+        with:
+          project-id: attention-helper
+          generated-config: ${{ steps.prepare.outputs.config-dir }}
+          base-sha: ${{ steps.prepare.outputs.base-sha }}
+          head-sha: ${{ steps.prepare.outputs.head-sha }}
+          review-mode: fixed
+          preflight-only: true
+          preflight-repairs: 2
           deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
 
       - name: Upload generated config
@@ -95,7 +108,7 @@ jobs:
           path: sandboxreview-generated-config
 
       - name: SandboxReview
-        uses: PlutoNebula/SandboxReview@72609cd2132a283739a84ab7ebf5fbf4008bfa75
+        uses: PlutoNebula/SandboxReview@329d7364262b111d2649c850c30e0e35d41c0a87
         with:
           project-id: attention-helper
           generated-config: ${{ needs.prepare.outputs.generated == 'true' && 'sandboxreview-generated-config' || '' }}
