@@ -7,8 +7,9 @@
 # The prepare job checks .sandboxreview at the Base commit. If it is missing,
 # DeepSeek reads Base README/docs and generates a starter config + fixed suite;
 # the review job consumes that generated config. Existing config is never overwritten.
-# The review job posts a detailed commit comment on failure (commit-comment: failure)
-# and a commit status with a details link on every run (commit-status: always).
+# The review job posts the report to the PR conversation (pr-comment: always),
+# a detailed commit comment on failure (commit-comment: failure), and a commit
+# status with a details link on every run (commit-status: always).
 name: SandboxReview
 
 on:
@@ -52,7 +53,7 @@ jobs:
 
       - name: Detect or generate SandboxReview config
         id: prepare
-        uses: PlutoNebula/SandboxReview/actions/prepare@329d7364262b111d2649c850c30e0e35d41c0a87
+        uses: PlutoNebula/SandboxReview/actions/prepare@5db764ee8717481fe6f5de7d46facaf72188b0ce
         with:
           project-id: attention-helper
           base-sha: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha || github.sha }}
@@ -61,7 +62,7 @@ jobs:
 
       - name: Preflight generated config
         if: steps.prepare.outputs.generated == 'true'
-        uses: PlutoNebula/SandboxReview@329d7364262b111d2649c850c30e0e35d41c0a87
+        uses: PlutoNebula/SandboxReview@5db764ee8717481fe6f5de7d46facaf72188b0ce
         with:
           project-id: attention-helper
           generated-config: ${{ steps.prepare.outputs.config-dir }}
@@ -85,11 +86,14 @@ jobs:
     name: SandboxReview
     needs: prepare
     if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft) }}
-    # contents: write is for commit comments; statuses: write is for commit
-    # statuses. Remove whichever permission you disable.
+    # contents: write for commit comments, statuses: write for commit statuses,
+    # pull-requests/issues: write for PR conversation comments. Remove any
+    # permission whose feature you disable.
     permissions:
       contents: write
       statuses: write
+      pull-requests: write
+      issues: write
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -108,7 +112,7 @@ jobs:
           path: sandboxreview-generated-config
 
       - name: SandboxReview
-        uses: PlutoNebula/SandboxReview@329d7364262b111d2649c850c30e0e35d41c0a87
+        uses: PlutoNebula/SandboxReview@5db764ee8717481fe6f5de7d46facaf72188b0ce
         with:
           project-id: attention-helper
           generated-config: ${{ needs.prepare.outputs.generated == 'true' && 'sandboxreview-generated-config' || '' }}
@@ -121,7 +125,10 @@ jobs:
           # Publish detailed failure details on the Head commit. Use always to
           # also post pass summaries, or off to disable commit comments.
           commit-comment: failure
+          # Publish the full report in the PR conversation (updated in place on
+          # reruns). Use failure to only comment on failed reviews.
+          pr-comment: always
           # Short commit status (success/failure) with a details link: the
-          # commit comment on failure, otherwise this run URL.
+          # PR comment when present, otherwise the commit comment or run URL.
           commit-status: always
           github-token: ${{ github.token }}
