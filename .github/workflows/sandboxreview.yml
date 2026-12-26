@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       base_sha:
-        description: "Base commit (40-character SHA). Defaults to head_sha."
+        description: "Base commit (40-character SHA). Defaults to the dispatched commit, independent of head_sha."
         required: false
         type: string
       head_sha:
@@ -53,16 +53,16 @@ jobs:
 
       - name: Detect or generate SandboxReview config
         id: prepare
-        uses: PlutoNebula/SandboxReview/actions/prepare@81b63f801ce7ac4be4d94ed515fd1d5e449c2b74
+        uses: PlutoNebula/SandboxReview/actions/prepare@a4de830f8a1e1d3b4bded9b1a01aacf15f4f87e1
         with:
           project-id: attention-helper
-          base-sha: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha || inputs.head_sha || github.sha }}
+          base-sha: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha || github.sha }}
           head-sha: ${{ github.event.pull_request.head.sha || inputs.head_sha || github.sha }}
           deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
 
       - name: Preflight generated config
         if: steps.prepare.outputs.generated == 'true'
-        uses: PlutoNebula/SandboxReview@81b63f801ce7ac4be4d94ed515fd1d5e449c2b74
+        uses: PlutoNebula/SandboxReview@a4de830f8a1e1d3b4bded9b1a01aacf15f4f87e1
         with:
           project-id: attention-helper
           generated-config: ${{ steps.prepare.outputs.config-dir }}
@@ -112,11 +112,11 @@ jobs:
           path: sandboxreview-generated-config
 
       - name: SandboxReview
-        uses: PlutoNebula/SandboxReview@81b63f801ce7ac4be4d94ed515fd1d5e449c2b74
+        uses: PlutoNebula/SandboxReview@a4de830f8a1e1d3b4bded9b1a01aacf15f4f87e1
         with:
           project-id: attention-helper
           generated-config: ${{ needs.prepare.outputs.generated == 'true' && 'sandboxreview-generated-config' || '' }}
-          base-sha: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha || inputs.head_sha || github.sha }}
+          base-sha: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha || github.sha }}
           head-sha: ${{ github.event.pull_request.head.sha || inputs.head_sha || github.sha }}
           # push = static AI review + fixed Base/Head browser acceptance (needs DEEPSEEK_API_KEY)
           # fixed = fixed Base/Head browser acceptance only (no model calls)
